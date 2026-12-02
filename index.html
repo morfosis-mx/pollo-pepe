@@ -258,7 +258,7 @@ html,body{height:100%;overflow:hidden;background:#2a0a0c;color:var(--ink);font-f
       <div class="hints"><span><i>‹ ›</i>Dirige</span><span><i class="brk">●</i>Freno</span><span class="kb"><i>⌨</i>← → espacio</span><span class="rot"><i>⟳</i>Mejor horizontal</span></div>
     </div>
     <button class="snd" id="sndBtn" type="button"><i>🔇</i>Toca para activar el sonido</button>
-    <div class="tag">Demo jugable · v1.6.2</div>
+    <div class="tag">Demo jugable · v1.6.3</div>
   </section>
 
   <section class="screen" id="result" hidden>
@@ -319,7 +319,7 @@ function ctex(w,h,draw,rep){const c=document.createElement('canvas');c.width=w;c
 const MC={};
 const M=(c,o)=>MC[c+(o?JSON.stringify(o):'')]||(MC[c+(o?JSON.stringify(o):'')]=new T.MeshLambertMaterial(Object.assign({color:c},o||{})));
 const BOX=new T.BoxGeometry(1,1,1);
-const BALL=new T.IcosahedronGeometry(1,1);
+const BALL=new T.IcosahedronGeometry(1,1);const BUSHG=new T.IcosahedronGeometry(1,2);
 let CUR=null;const FB={},PLACE=[];function place(k,x,y,s,ry,extra){PLACE.push(Object.assign({k,x,y,s,ry:ry||0},extra||{}));}
 function add(m,x,y,s,cast,recv){if(CUR)(FB[CUR]||(FB[CUR]=[])).push(m);m.position.set(x,y,-s);m.castShadow=!!cast;m.receiveShadow=!!recv;scene.add(m);return m;}
 function box(w,h,d,mat,x,y,s,cast,recv){const m=new T.Mesh(BOX,mat);m.scale.set(w,h,d);return add(m,x,y+h/2,s,cast,recv);}
@@ -465,6 +465,13 @@ function buildWorld(){
   for(let s=F1.b+6;s<F1.c;s+=22){CUR='banca';place('banca',12.8,0.22,s,-Math.PI/2);box(1.6,0.45,0.5,WOOD,13,0.2,s);CUR=null;}
   // fuente
   {const fz=215;const b1=new T.Mesh(new T.CylinderGeometry(3,3.2,0.7,20),M('#d8c3a0'));add(b1,22,0.55,fz,true,true);const w=new T.Mesh(new T.CylinderGeometry(2.7,2.7,0.1,20),new T.MeshPhongMaterial({color:0x7cc6ea,shininess:90}));add(w,22,0.92,fz);const p=new T.Mesh(new T.CylinderGeometry(0.3,0.5,2.4,10),M('#d8c3a0'));add(p,22,1.6,fz,true);}
+  // arbustos bajos en la acera izquierda del atajo (instanciados: una sola llamada de dibujo)
+  {const sprL=[];for(let q=F1.b+16,i=0;q<F1.c-6;q+=17.5,i++)if(!(i%2))sprL.push(q);
+   const G=['#3f8a36','#4f9a3f','#5fae4a','#2f7a32','#6bb84f'],FL=['#e2337e','#f04d98','#a05ad6','#fff3f8','#f7c531'];
+   for(let q=F1.b+1.5;q<F1.c-1.5;q+=rnd(1.3,1.9)){if(sprL.some(z=>Math.abs(z-q)<1.4))continue;
+     const cx=rnd(1.5,2.9),n=2+(Math.random()*2|0);let top=0;
+     for(let k=0;k<n;k++){const r=rnd(.38,.62),x=cx+rnd(-.45,.45),zz=q+rnd(-.45,.45),y=0.2+r*0.62;top=Math.max(top,y+r*0.5);addInst('bush',BUSHG,WHITE,x,y,zz,r,r*0.85,r,G[(Math.random()*G.length)|0],true);
+       if(Math.random()<0.4){const fc=FL[(Math.random()*FL.length)|0];for(let f=0;f<5;f++){const a=rnd(0,6.28),rr=r*rnd(.55,.9);addInst('bushfl',BALL,WHITE,x+Math.cos(a)*rr,y+r*rnd(.35,.75),zz+Math.sin(a)*rr,rnd(.06,.09),undefined,undefined,fc);}}}}}
   // banqueta mojada del atajo
   {const wet=new T.Mesh(new T.PlaneGeometry(7,F1.c-F1.b),new T.MeshPhongMaterial({color:0x9fd3f0,transparent:true,opacity:.28,shininess:120,specular:0xffffff,depthWrite:false}));wet.rotation.x=-Math.PI/2;add(wet,7.5,0.025,(F1.b+F1.c)/2);}
   // puestos del tianguis
