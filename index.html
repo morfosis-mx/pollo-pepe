@@ -258,7 +258,7 @@ html,body{height:100%;overflow:hidden;background:#2a0a0c;color:var(--ink);font-f
       <div class="hints"><span><i>‹ ›</i>Dirige</span><span><i class="brk">●</i>Freno</span><span class="kb"><i>⌨</i>← → espacio</span><span class="rot"><i>⟳</i>Mejor horizontal</span></div>
     </div>
     <button class="snd" id="sndBtn" type="button"><i>🔇</i>Toca para activar el sonido</button>
-    <div class="tag">Demo jugable · v1.6</div>
+    <div class="tag">Demo jugable · v1.6.1</div>
   </section>
 
   <section class="screen" id="result" hidden>
@@ -439,7 +439,14 @@ function buildWorld(){
 
 
   // --- Bifurcación genérica: ensanches y cuñas ---
-  function widen(f,open){const s0=open?f.a:f.c,s1=open?f.b:f.d;for(const sg of [-1,1]){const a=open?HW:OW,b=open?OW:HW;prism([[sg*a,s0],[sg*b,s1],[sg*(b+2),s1],[sg*(a+2),s0]].map(p=>[p[0],p[1]]),0.18,SIDE);const bd=prism([[sg*(a+2),s0],[sg*(b+2),s1],[sg*(b+10),s1],[sg*(a+10),s0]],8,FAC[(s0|0)%FAC.length].plain);bd.castShadow=false;}const tri=open?[[0,s0+0.01],[-DW,s1],[DW,s1]]:[[-DW,s0],[DW,s0],[0,s1-0.01]];prism(tri,0.2,SIDE);}
+  function widen(f,open){const s0=open?f.a:f.c,s1=open?f.b:f.d;for(const sg of [-1,1]){const a=open?HW:OW,b=open?OW:HW;prism([[sg*a,s0],[sg*b,s1],[sg*(b+2),s1],[sg*(a+2),s0]].map(p=>[p[0],p[1]]),0.18,SIDE);const bd=prism([[sg*(a+2),s0],[sg*(b+2),s1],[sg*(b+10),s1],[sg*(a+10),s0]],8,FAC[(s0|0)%FAC.length].plain);bd.castShadow=false;
+    {const x0=sg*(a+2),x1=sg*(b+2),L=Math.hypot(x1-x0,s1-s0),n=Math.max(1,Math.round(L/9)),ang=Math.atan2(-(x1-x0),(s1-s0));
+     for(let k=0;k<n;k++){const t=(k+0.5)/n,f=FAC[((s0|0)+k*2+(sg>0?3:0))%FAC.length],mats=[f.plain,f.plain,TOPM,f.plain,f.plain,f.plain];mats[sg>0?1:0]=f.mat;
+       const fm=new T.Mesh(BOX,mats);fm.scale.set(0.3,8,L/n);fm.rotation.y=ang;fm.position.set(x0+(x1-x0)*t+sg*0.13,4,-(s0+(s1-s0)*t));fm.receiveShadow=true;scene.add(fm);
+       const e=new T.Mesh(BOX,ROOF);e.scale.set(0.9,0.32,L/n);e.rotation.y=ang;e.position.set(x0+(x1-x0)*t-sg*0.2,7.85,-(s0+(s1-s0)*t));scene.add(e);}
+     // costado que mira de frente al jugador (s0)
+     const fe=FAC[((s0|0)+5+(sg>0?1:0))%FAC.length],me=[fe.plain,fe.plain,TOPM,fe.plain,fe.mat,fe.plain];const ce=new T.Mesh(BOX,me);ce.scale.set(8,8,0.3);ce.position.set(sg*(a+6),4,-s0+0.14);scene.add(ce);
+     const ee=new T.Mesh(BOX,ROOF);ee.scale.set(8,0.32,0.9);ee.position.set(sg*(a+6),7.85,-s0+0.4);scene.add(ee);}}const tri=open?[[0,s0+0.01],[-DW,s1],[DW,s1]]:[[-DW,s0],[DW,s0],[0,s1-0.01]];prism(tri,0.2,SIDE);}
   // corrección de orientación de prismas: shape (x,s) -> mundo (x, y, -s)
   widen(F1,true);widen(F1,false);widen(F2,true);widen(F2,false);
 
@@ -447,7 +454,7 @@ function buildWorld(){
   walk(-13,-11,F1.b,F1.c);row(-1,F1.b,F1.c,13,8,1);
   walk(-DW,DW,F1.b,F1.c);
   // bloque divisor: fachada hacia el tianguis
-  {let s=F1.b,i=4;while(s<F1.c-0.5){const len=Math.min(rnd(9,13),F1.c-s);const f=FAC[i++%FAC.length];const m=new T.Mesh(BOX,[M('#d9c39a'),f.mat,TOPM,f.plain,f.mat,f.plain]);m.scale.set(2.4,7,len);m.position.set(-1.4,3.5,-(s+len/2));m.receiveShadow=true;scene.add(m);for(let k=0;k<0;k++)addInst('bug',BALL,WHITE,-0.15,4+rnd(0,2.5),s+rnd(1,len-1),rnd(.4,.7),undefined,undefined,['#e2337e','#f04d98','#c81f6a'][k%3]);s+=len;}}
+  {let s=F1.b,i=4;while(s<F1.c-0.5){const len=Math.min(rnd(9,13),F1.c-s);const f=FAC[i++%FAC.length];const vm=new T.MeshLambertMaterial({color:new T.Color('#d9c39a').convertSRGBToLinear()});vm.userData.lin=true;VIADM.push({m:vm,len});const m=new T.Mesh(BOX,[vm,f.mat,TOPM,f.plain,f.mat,f.plain]);m.scale.set(2.4,7,len);m.position.set(-1.4,3.5,-(s+len/2));m.receiveShadow=true;scene.add(m);for(let k=0;k<0;k++)addInst('bug',BALL,WHITE,-0.15,4+rnd(0,2.5),s+rnd(1,len-1),rnd(.4,.7),undefined,undefined,['#e2337e','#f04d98','#c81f6a'][k%3]);s+=len;}}
   box(0.8,1.1,F1.c-F1.b,HEDGE,0.4,0.18,(F1.b+F1.c)/2,false,true);
   box(3.2,0.22,F1.c-F1.b,LAWN,2.4,0,(F1.b+F1.c)/2,false,true);
   box(30,0.22,F1.c-F1.b+10,LAWN2,26,0,(F1.b+F1.c)/2,false,true);
@@ -586,6 +593,7 @@ function addLook(){
 const FACIMG=[['amarilla','#e9a52a'],['terracota','#c95a3c'],['turquesa','#3aa99d'],['rosa','#df7f78'],['crema','#e6d0a0'],['ocre','#e3812a']];
 function loadFacades(){
   const L=new T.TextureLoader();
+  L.load('viaducto.jpg',tx=>{VIADM.forEach(({m,len})=>{const t=tx.clone();t.needsUpdate=true;t.wrapS=T.RepeatWrapping;t.repeat.set(Math.max(1,Math.round(len/12)),1);t.encoding=T.sRGBEncoding;t.anisotropy=8;m.map=t;m.color.setRGB(1,1,1);m.needsUpdate=true;});});
   FAC.forEach((f,i)=>{const [name,col]=FACIMG[i%FACIMG.length];L.load('fac_'+name+'.jpg',t=>{t.encoding=T.sRGBEncoding;t.anisotropy=8;f.mat.map=t;f.mat.needsUpdate=true;f.plain.color.set(col).convertSRGBToLinear();});});
 }
 function gradeScene(){
@@ -685,7 +693,7 @@ function loadPepeGLB(){
 
 
 /* ====== Assets 3D del escenario (Magnific) ====== */
-let TRAIN_TAIL=32;const PROPS=[],WALKERS=[];
+let TRAIN_TAIL=32;const PROPS=[],WALKERS=[],VIADM=[];
 // caminata procedural: las piernas se balancean en el vertex shader (cada clon con su propia fase)
 function walkClone(tpl){const o=tpl.clone();const L=tpl.userData.leg;if(!L)return o;const u={uT:{value:0},uAmp:{value:L.quad?0.55:0.36},uHip:{value:L.hip},uCx:{value:L.cx},uH:{value:L.h},uCz:{value:L.cz||0},uQ:{value:L.quad?1:0}};
   o.traverse(m=>{if(!m.isMesh)return;const mt=charMat(L.map,0.85);const f=mt.onBeforeCompile;mt.onBeforeCompile=sh=>{f(sh);Object.assign(sh.uniforms,u);
