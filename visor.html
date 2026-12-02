@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Visor iPhone · Pollo Pepe: La Ruta Caliente</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="favicon.png">
+<style>
+@font-face{font-family:'Baloo 2';font-weight:600;font-display:swap;src:url(fonts/baloo-2-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Baloo 2';font-weight:800;font-display:swap;src:url(fonts/baloo-2-latin-800-normal.woff2) format('woff2')}
+:root{--red:#b3171f;--red2:#d42a2a;--cream:#fbefd5;--ink:#3a0d10;--yel:#f2c230;--bg:#1d0a0c}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:radial-gradient(1200px 700px at 70% 20%,#4a1418 0%,var(--bg) 60%);color:var(--cream);font:600 14px/1.3 'Baloo 2',system-ui,sans-serif;overflow:hidden}
+header{position:fixed;left:0;right:0;top:0;height:64px;display:flex;align-items:center;gap:14px;padding:0 18px;z-index:5;background:linear-gradient(rgba(29,10,12,.92),rgba(29,10,12,.6));backdrop-filter:blur(8px)}
+header img{height:40px;border-radius:10px}
+header h1{font-size:19px;margin:0;line-height:1;font-weight:800}
+header h1 small{display:block;font-size:12px;font-weight:600;opacity:.7;margin-top:3px}
+.grp{display:flex;gap:4px;background:rgba(255,255,255,.07);border:1px solid rgba(251,239,213,.14);border-radius:99px;padding:3px}
+.grp button{border:0;background:transparent;color:var(--cream);font:inherit;font-weight:800;font-size:13px;padding:6px 12px;border-radius:99px;cursor:pointer;white-space:nowrap}
+.grp button.on{background:var(--red2);box-shadow:0 2px 0 #6d0c12}
+.grp button:hover:not(.on){background:rgba(255,255,255,.1)}
+.sp{flex:1}
+#stage{position:absolute;inset:64px 290px 0 0;display:flex;align-items:center;justify-content:center;gap:48px;padding:24px}
+.dev{position:relative;flex:none;transform-origin:center center}
+.frame{position:relative;border-radius:var(--r);background:#111;padding:var(--b);box-shadow:0 0 0 2px #3b3b3f,0 0 0 4px #1b1b1d,0 30px 60px rgba(0,0,0,.55),inset 0 0 0 1px #000}
+.screen{position:relative;width:var(--w);height:var(--h);border-radius:calc(var(--r) - var(--b));overflow:hidden;background:#000;display:flex;flex-direction:column}
+.screen iframe{border:0;width:100%;flex:1;display:block;background:#000}
+.island{position:absolute;left:50%;top:11px;transform:translateX(-50%);width:120px;height:34px;border-radius:20px;background:#000;z-index:3}
+.land .island{left:11px;top:50%;transform:translateY(-50%);width:34px;height:120px}
+.notchless .island{display:none}
+.sbar{flex:none;height:var(--st);display:flex;align-items:flex-end;justify-content:space-between;padding:0 30px 6px;font:700 15px system-ui,-apple-system,sans-serif;color:#fff;background:#1a1a1a}
+.land .sbar{display:none}
+.sbar .ic{display:flex;gap:6px;align-items:center}.sbar .bat{width:25px;height:12px;border:1.5px solid #fff;border-radius:4px;position:relative;opacity:.9}.sbar .bat:after{content:'';position:absolute;inset:1.5px 6px 1.5px 1.5px;background:#fff;border-radius:2px}
+.safari{flex:none;height:var(--sb);background:#f2f2f6;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:8px 14px;color:#111;font:600 15px system-ui,-apple-system,sans-serif}
+.safari .url{height:42px;border-radius:13px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.12);display:flex;align-items:center;justify-content:center;gap:6px;font-size:15px;color:#222}
+.safari .row{display:flex;justify-content:space-around;color:#0a7aff;font-size:20px;line-height:1}
+.land .safari{height:var(--sbl);flex-direction:row;align-items:center}
+.land .safari .url{flex:1;height:34px}
+.land .safari .row{display:none}
+.homebar{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);width:135px;height:5px;border-radius:9px;background:rgba(255,255,255,.85);z-index:3;pointer-events:none}
+.land .homebar{width:180px}
+.btn-side{position:absolute;background:#2a2a2d;border-radius:3px}
+.label{position:absolute;left:0;right:0;bottom:-34px;text-align:center;font-size:13px;opacity:.75;white-space:nowrap}
+aside{position:fixed;right:0;top:64px;bottom:0;width:290px;padding:18px;border-left:1px solid rgba(251,239,213,.1);background:rgba(29,10,12,.55);overflow:auto}
+aside h2{font-size:15px;margin:0 0 8px;font-weight:800}
+aside p{margin:0 0 14px;opacity:.8;font-size:13px}
+#qr{background:#fff;border-radius:16px;padding:12px;width:190px;height:190px;margin:0 auto 10px;display:grid;place-items:center}
+#qr img,#qr canvas{width:166px!important;height:166px!important;image-rendering:pixelated}
+.url-out{font-size:12px;word-break:break-all;opacity:.75;text-align:center;margin-bottom:16px}
+.act{display:flex;flex-direction:column;gap:8px}
+.act button,.act a{display:block;text-align:center;text-decoration:none;border:0;border-radius:99px;padding:10px 14px;font:inherit;font-weight:800;cursor:pointer;background:rgba(255,255,255,.1);color:var(--cream)}
+.act .pri{background:var(--red2);box-shadow:0 3px 0 #6d0c12}
+.note{margin-top:18px;font-size:12px;opacity:.6}
+@media (max-width:980px){aside{display:none}#stage{right:0}}
+</style>
+</head>
+<body>
+<header>
+  <img src="icon-180.png" alt="">
+  <h1>Pollo Pepe: La Ruta Caliente<small>Visor de iPhone</small></h1>
+  <div class="sp"></div>
+  <div class="grp" id="gModel">
+    <button data-m="se">iPhone SE</button>
+    <button data-m="i15" class="on">iPhone 15</button>
+    <button data-m="max">15 Pro Max</button>
+    <button data-m="all">Los 3</button>
+  </div>
+  <div class="grp" id="gOri"><button data-o="p" class="on">Vertical</button><button data-o="l">Horizontal</button></div>
+  <div class="grp" id="gUi"><button data-u="safari" class="on">Con Safari</button><button data-u="full">Pantalla completa</button></div>
+</header>
+<main id="stage"></main>
+<aside>
+  <h2>Ábrelo en tu celular</h2>
+  <p>Escanea con la cámara del iPhone para jugar en el teléfono real.</p>
+  <div id="qr"></div>
+  <div class="url-out" id="urlOut"></div>
+  <div class="act">
+    <button class="pri" id="reload">↻ Reiniciar juego</button>
+    <a id="openTab" target="_blank" rel="noopener">Abrir en pestaña nueva ↗</a>
+  </div>
+  <p class="note">En el visor juega con el mouse (botones ‹ › y FRENO) o con el teclado: haz clic en la pantalla del teléfono y usa ← → y espacio. Las medidas son las del área visible real de cada modelo.</p>
+</aside>
+<script src="qrcode.js"></script>
+<script>
+// medidas en puntos CSS del área visible de cada modelo
+const M={
+  se :{n:'iPhone SE',w:375,h:667,b:14,r:46,notch:false,st:20,sb:[44+50,40]},
+  i15:{n:'iPhone 15',w:393,h:852,b:12,r:58,notch:true,st:54,sb:[52+82,46]},
+  max:{n:'iPhone 15 Pro Max',w:430,h:932,b:12,r:62,notch:true,st:54,sb:[52+82,46]}
+};
+const S={m:'i15',o:'p',u:'safari'};
+const GAME=new URL('./',location.href).href;
+const stage=document.getElementById('stage');
+function device(key){
+  const d=M[key],land=S.o==='l',saf=S.u==='safari';
+  const W=land?d.h:d.w,H=land?d.w:d.h;
+  const el=document.createElement('div');el.className='dev'+(land?' land':'')+(d.notch?'':' notchless');
+  el.innerHTML=`<div class="frame" style="--w:${W}px;--h:${H}px;--b:${d.b}px;--r:${d.r}px">
+    <div class="island"></div>
+    <div class="screen">
+      ${!land?`<div class="sbar" style="--st:${d.st}px"><span>9:41</span><span class="ic">▂▄▆ <span class="bat"></span></span></div>`:''}
+      ${saf&&land?`<div class="safari" style="--sbl:${d.sb[1]}px"><div class="url">🔒 morfosis-mx.github.io</div></div>`:''}
+      <iframe allow="autoplay; fullscreen" title="${d.n}" src="${GAME}"></iframe>
+      ${saf&&!land?`<div class="safari" style="--sb:${d.sb[0]}px"><div class="url">🔒 morfosis-mx.github.io</div><div class="row"><span>‹</span><span>›</span><span>⇪</span><span>▢</span><span>⧉</span></div></div>`:''}
+      ${d.notch?'<div class="homebar"></div>':''}
+    </div></div><div class="label">${d.n} · ${land?'horizontal':'vertical'}${saf?' · Safari':''}</div>`;
+  el.dataset.w=W+d.b*2;el.dataset.h=H+d.b*2;
+  return el;
+}
+function render(){
+  stage.innerHTML='';
+  const keys=S.m==='all'?['se','i15','max']:[S.m];
+  const devs=keys.map(k=>{const e=device(k);stage.appendChild(e);return e;});
+  fit(devs);
+}
+function fit(devs){
+  devs=devs||[...stage.querySelectorAll('.dev')];
+  const r=stage.getBoundingClientRect(),gap=48,pad=24+40;
+  const land=S.o==='l';
+  // vertical: lado a lado; horizontal con varios: en columna si no caben
+  let totW=0,maxH=0;devs.forEach(d=>{totW+=+d.dataset.w;maxH=Math.max(maxH,+d.dataset.h);});
+  let row=!(land&&devs.length>1);
+  stage.style.flexDirection=row?'row':'column';stage.style.gap=(row?gap:28)+'px';
+  let k;
+  if(row)k=Math.min((r.width-pad-gap*(devs.length-1))/totW,(r.height-pad)/maxH);
+  else{let totH=devs.reduce((a,d)=>a+ +d.dataset.h+40,0);const maxW=Math.max(...devs.map(d=>+d.dataset.w));k=Math.min((r.width-pad)/maxW,(r.height-pad)/totH);}
+  k=Math.min(k,1);
+  devs.forEach(d=>{d.style.transform=`scale(${k})`;d.style.margin=`${-(1-k)*d.dataset.h/2}px ${-(1-k)*d.dataset.w/2}px`;});
+}
+function bind(id,key,attr){document.getElementById(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[key]=b.dataset[attr];[...e.currentTarget.children].forEach(x=>x.classList.toggle('on',x===b));render();});}
+bind('gModel','m','m');bind('gOri','o','o');bind('gUi','u','u');
+addEventListener('resize',()=>fit());
+document.getElementById('reload').onclick=()=>stage.querySelectorAll('iframe').forEach(f=>f.src=GAME+'?r='+Date.now());
+document.getElementById('openTab').href=GAME;
+document.getElementById('urlOut').textContent=GAME;
+try{const q=qrcode(0,'M');q.addData(GAME);q.make();document.getElementById('qr').innerHTML=q.createImgTag(6,0);}catch(e){}
+render();
+</script>
+</body>
+</html>

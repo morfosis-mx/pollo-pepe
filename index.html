@@ -227,6 +227,10 @@ html,body{height:100%;overflow:hidden;background:#2a0a0c;color:var(--ink);font-f
   #title .hints{bottom:max(8px,env(safe-area-inset-bottom))}
   #title .hints span{font-size:12px;padding:4px 10px 4px 5px}
 }
+
+#title .snd{white-space:nowrap}
+@media (max-width:520px){#title .hints .kb{display:none}}
+@media (orientation:landscape) and (max-width:1000px){#title .hints{gap:5px}#title .hints span{font-size:0;gap:0;padding:3px}#title .hints span i{font-size:11px}}
 </style>
 </head>
 <body>
@@ -258,7 +262,7 @@ html,body{height:100%;overflow:hidden;background:#2a0a0c;color:var(--ink);font-f
       <div class="hints"><span><i>‹ ›</i>Dirige</span><span><i class="brk">●</i>Freno</span><span class="kb"><i>⌨</i>← → espacio</span><span class="rot"><i>⟳</i>Mejor horizontal</span></div>
     </div>
     <button class="snd" id="sndBtn" type="button"><i>🔇</i>Toca para activar el sonido</button>
-    <div class="tag">Demo jugable · v1.6.4</div>
+    <div class="tag">Demo jugable · v1.6.5</div>
   </section>
 
   <section class="screen" id="result" hidden>
