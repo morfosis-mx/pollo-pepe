@@ -240,6 +240,45 @@ html,body{height:100%;overflow:hidden;background:#2a0a0c;color:var(--ink);font-f
 #intro .ictl{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:8px}
 #intro .ictl button{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(251,239,213,.35);background:rgba(60,10,14,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#fbefd5;border-radius:99px;padding:7px 15px;font:800 14px 'Baloo 2',system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
 #intro .ictl i{font-style:normal}
+
+
+#mute{width:34px;height:34px;padding:0;border-radius:50%;font-size:0;display:grid;place-items:center;box-shadow:0 2px 0 rgba(0,0,0,.18)}
+#mute::before{content:'🔊';font-size:16px}
+#mute.off::before{content:'🔇'}
+@media (orientation:portrait){#title .hints span{border-radius:0!important}}
+/* ===== layout v2: HUD en vertical y portada más limpia ===== */
+@media (orientation:portrait){
+  #hud.top{display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto auto;column-gap:8px;row-gap:9px;align-items:center}
+  #timer{grid-column:1;grid-row:1;display:flex;align-items:center;gap:6px;min-width:0;padding:5px 12px 5px 10px;border-radius:14px}
+  #timer::before{content:'⏱';font-size:15px}
+  #timer b{font-size:23px!important;line-height:1}
+  #timer span{display:none}
+  #heat{grid-column:3;grid-row:1;padding:5px 11px 5px 7px;gap:7px}
+  #pills{gap:2px}#pills i{width:8px!important;height:17px!important;border-radius:4px}
+  #heat span{font-size:0}
+  #heat span small{font-size:15px;opacity:1;font-weight:800}
+  #heat span small::before{content:'🔥 ';font-size:13px}
+  #mid{grid-column:1/-1;grid-row:2;flex-direction:row;align-items:center;gap:10px;padding:0 4px}
+  #prog{flex:1;width:auto;height:8px}
+  #prog i{width:16px;height:16px;margin:-8px 0 0 -8px}
+  #prog em{right:-6px;top:-11px;width:14px;height:14px}
+  #mute{width:34px;height:34px;padding:0;border-radius:50%;font-size:0;display:grid;place-items:center;box-shadow:0 2px 0 rgba(0,0,0,.18)}
+  #mute::before{content:'🔊';font-size:16px}
+  #mute.off::before{content:'🔇'}
+  #toast{top:calc(max(10px,env(safe-area-inset-top)) + 104px)!important;font-size:16px;max-width:86vw}
+  #prompt{top:calc(max(10px,env(safe-area-inset-top)) + 150px)}
+  /* portada: abajo solo JUGAR + una línea; sonido arriba a la izquierda */
+  #title .snd{top:max(12px,env(safe-area-inset-top))!important;bottom:auto!important;left:12px!important;transform:none!important;animation:none;padding:4px;font-size:0;gap:0;width:38px;height:38px;justify-content:center}
+  #title .snd i{width:30px;height:30px;font-size:16px}
+  #title .snd:not(.on){animation:sndPulse 1.6s ease-in-out infinite}
+  #title .play{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 40px)!important}
+  #title .hints{gap:0!important;bottom:max(14px,env(safe-area-inset-bottom))!important}
+  #title .hints span{background:none!important;border:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:0 7px!important;font-size:12.5px!important;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7);gap:5px}
+  #title .hints span+span{border-left:1px solid rgba(255,255,255,.45)!important}
+  #title .hints i{min-width:20px;height:20px;font-size:11px}
+  #title .tag{font-size:10.5px;padding:2px 9px;opacity:.9}
+}
+@media (orientation:portrait) and (max-height:600px){#title .play{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 34px)!important}}
 </style>
 </head>
 <body>
@@ -249,7 +288,7 @@ html,body{height:100%;overflow:hidden;background:#2a0a0c;color:var(--ink);font-f
   <div id="flash"></div>
   <div class="top" id="hud" hidden>
     <div id="timer"><b id="tval">01:00</b><span>TIEMPO</span></div>
-    <div id="mid"><div id="prog"><i id="pdot"></i><em></em></div><button id="mute" type="button">Audio: sí</button></div>
+    <div id="mid"><div id="prog"><i id="pdot"></i><em></em></div><button id="mute" type="button" aria-label="Sonido">Audio: sí</button></div>
     <div id="heat"><div id="pills"></div><span>CALOR<small id="temp">75 °C</small></span></div>
   </div>
   <div id="toast"></div>
@@ -276,7 +315,7 @@ html,body{height:100%;overflow:hidden;background:#2a0a0c;color:var(--ink);font-f
       <div class="hints"><span><i>‹ ›</i>Dirige</span><span><i class="brk">●</i>Freno</span><span class="kb"><i>⌨</i>← → espacio</span><span class="rot"><i>⟳</i>Mejor horizontal</span></div>
     </div>
     <button class="snd" id="sndBtn" type="button"><i>🔇</i>Toca para activar el sonido</button>
-    <div class="tag">Demo jugable · v1.7</div>
+    <div class="tag">Demo jugable · v1.7.1</div>
   </section>
 
   <section class="screen" id="result" hidden>
@@ -1137,7 +1176,7 @@ addEventListener('keyup',e=>{if(KM[e.code])keys[KM[e.code]]=false;});
 addEventListener('blur',()=>{keys.l=keys.r=keys.b=false;});
 let wantStart=false;
 $('title').addEventListener('click',e=>{if(state!=='title')return;if(e.target.closest('#goBtn')){vib(12);if(READY)startGame();else{wantStart=true;$('title').classList.add('queued');}}else{unlockAudio();titleMusic();}});
-$('sndBtn').addEventListener('click',e=>{e.stopPropagation();unlockAudio();if(muted){muted=false;$('mute').textContent='Audio: sí';if(master)master.gain.value=0.55;}titleMusic();sndUI();});
+$('sndBtn').addEventListener('click',e=>{e.stopPropagation();unlockAudio();if(muted){muted=false;$('mute').textContent='Audio: sí';$('mute').classList.remove('off');if(master)master.gain.value=0.55;}titleMusic();sndUI();});
 $('again').addEventListener('click',startGame);
 const GAME_URL=location.origin+location.pathname;
 $('share').addEventListener('click',()=>{const b=$('share');const done=t=>{b.textContent=t;setTimeout(()=>b.textContent='Compartir',1800);};
@@ -1146,7 +1185,7 @@ $('share').addEventListener('click',()=>{const b=$('share');const done=t=>{b.tex
   const wa=()=>{const w=window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank');if(!w)copy();};
   if(navigator.share){navigator.share({title:'Pollo Pepe: La Ruta Caliente',text:(ST.shareText||'')+'\n🛵🔥 Juega aquí:',url:GAME_URL}).catch(err=>{if(err&&err.name==='AbortError')return;wa();});}else wa();});
 $('home').addEventListener('click',()=>{state='title';show('result',false);show('title',true);titleMusic();});
-$('mute').addEventListener('click',()=>{muted=!muted;$('mute').textContent='Audio: '+(muted?'no':'sí');if(master)master.gain.value=muted?0:0.55;});
+$('mute').addEventListener('click',()=>{muted=!muted;$('mute').textContent='Audio: '+(muted?'no':'sí');$('mute').classList.toggle('off',muted);if(master)master.gain.value=muted?0:0.55;});
 
 /* ====== Arranque ====== */
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
