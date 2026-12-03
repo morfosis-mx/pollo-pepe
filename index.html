@@ -231,6 +231,15 @@ html,body{height:100%;overflow:hidden;background:#2a0a0c;color:var(--ink);font-f
 #title .snd{white-space:nowrap}
 @media (max-width:520px){#title .hints .kb{display:none}}
 @media (orientation:landscape) and (max-width:1000px){#title .hints{gap:5px}#title .hints span{font-size:0;gap:0;padding:3px}#title .hints span i{font-size:11px}}
+
+#intro{position:fixed;inset:0;z-index:60;background:#1d0a0c;display:flex;align-items:center;justify-content:center;transition:opacity .45s}
+#intro.out{opacity:0;pointer-events:none}
+#intro .ibg{position:absolute;inset:-40px;background:url(intro_poster.jpg) center/cover;filter:blur(24px) brightness(.6)}
+#intro video{position:relative;height:100%;width:100%;object-fit:contain;background:transparent}
+@media (orientation:portrait){#intro video{object-fit:cover}}
+#intro .ictl{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:8px}
+#intro .ictl button{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(251,239,213,.35);background:rgba(60,10,14,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#fbefd5;border-radius:99px;padding:7px 15px;font:800 14px 'Baloo 2',system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+#intro .ictl i{font-style:normal}
 </style>
 </head>
 <body>
@@ -253,6 +262,11 @@ html,body{height:100%;overflow:hidden;background:#2a0a0c;color:var(--ink);font-f
   </div>
   <div id="count"></div>
 
+  <div id="intro" hidden>
+    <div class="ibg"></div>
+    <video id="introV" muted playsinline webkit-playsinline preload="auto" poster="intro_poster.jpg"></video>
+    <div class="ictl"><button id="introSnd" type="button"><i>🔇</i>Sonido</button><button id="introSkip" type="button">Saltar ›</button></div>
+  </div>
   <section class="screen loading" id="title">
     <div class="bg"></div>
     <div class="stage">
@@ -262,7 +276,7 @@ html,body{height:100%;overflow:hidden;background:#2a0a0c;color:var(--ink);font-f
       <div class="hints"><span><i>‹ ›</i>Dirige</span><span><i class="brk">●</i>Freno</span><span class="kb"><i>⌨</i>← → espacio</span><span class="rot"><i>⟳</i>Mejor horizontal</span></div>
     </div>
     <button class="snd" id="sndBtn" type="button"><i>🔇</i>Toca para activar el sonido</button>
-    <div class="tag">Demo jugable · v1.6.5</div>
+    <div class="tag">Demo jugable · v1.7</div>
   </section>
 
   <section class="screen" id="result" hidden>
@@ -1144,6 +1158,20 @@ let READY=false,ldMax=0,parts=0;function partDone(){if(++parts>=2){const fl=$('l
 function setReady(){if(READY)return;READY=true;const t=$('title');t.classList.remove('loading','queued');$('ldTxt').textContent='JUGAR';if(wantStart&&state==='title'){wantStart=false;setTimeout(startGame,150);}}
 T.DefaultLoadingManager.onProgress=(u,l,tot)=>{const f=Math.max(ldMax,Math.min(1,l/Math.max(tot,30)));ldMax=f;const pct=Math.round(f*100);const fl=$('ldFill');if(fl)fl.style.width=pct+'%';const tx=$('ldTxt');if(tx&&!READY)tx.textContent=(wantStart?'Arrancando en un momento… ':pct<40?'Preparando la ciudad… ':pct<80?'Calentando el asador… ':'Subiendo a Pepe… ')+pct+'%';};
 setTimeout(setReady,12000);
+// intro de 6 s: corre mientras carga el juego; solo la primera visita; se puede saltar
+(function(){const box=$('intro'),v=$('introV');let seen=false;try{seen=localStorage.getItem('pp_intro_v1')==='1';}catch(e){}
+  if(seen||/[?&]nointro/.test(location.search))return;
+  box.hidden=false;let done=false;
+  const end=()=>{if(done)return;done=true;try{localStorage.setItem('pp_intro_v1','1');}catch(e){}box.classList.add('out');setTimeout(()=>{box.hidden=true;try{v.pause();v.removeAttribute('src');v.load();}catch(e){}},500);};
+  v.src='intro.mp4';
+  v.addEventListener('ended',end);v.addEventListener('error',end);
+  const p=v.play();if(p&&p.catch)p.catch(()=>{});
+  setTimeout(()=>{if(v.currentTime<0.2)end();},3500); // si el video no arranca, no estorba
+  setTimeout(end,12000);
+  $('introSkip').addEventListener('click',e=>{e.stopPropagation();end();});
+  $('introSnd').addEventListener('click',e=>{e.stopPropagation();v.muted=!v.muted;if(!v.muted){v.volume=0.9;const q=v.play();if(q&&q.catch)q.catch(()=>{});}$('introSnd').innerHTML=(v.muted?'<i>🔇</i>':'<i>🔊</i>')+'Sonido';unlockAudio();});
+})();
+
 fontReady.catch(()=>{}).then(()=>{buildWorld();addLook();gradeScene();loadFacades();loadPepeGLB();loadProps();reset();camPos.set(P.x*0.72,3.2,-(P.s-6.6));camLook.set(0,1.35,-(P.s+9));hud();requestAnimationFrame(frame);window.__pp={P,ST,keys,scene,get audio(){return [AC&&AC.state,!!silEl&&!silEl.paused,Object.keys(SND||{})]},obst:OBST,bounds,zoneAt:(typeof zoneAt!=="undefined"?zoneAt:null),dogs:DOGS,snap:(q)=>{renderer.render(scene,camera);return renderer.domElement.toDataURL("image/jpeg",q||0.85)},walkers:WALKERS,get clienta(){return clienta},get state(){return state},startGame,CFG,SPR,OBST,step(n,dt,fn){for(let i=0;i<n;i++){if(fn)fn();update(dt);}renderer.render(scene,camera);},get gate(){return gateState}};});
 }
 </script>
